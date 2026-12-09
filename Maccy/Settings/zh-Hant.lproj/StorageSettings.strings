@@ -3,6 +3,8 @@
 "Files" = "檔案";
 "Images" = "圖片";
 "Text" = "文字";
+"Recognize text in copied images" = "辨識複製圖片中的文字";
+"OCR" = "文字辨識";
 "SaveDescription" = "選擇應儲存的複製內容類型。";
 "Size" = "大小：";
 "SizeTooltip" = "要保留的歷史記錄項目數量。\n預設：200。";

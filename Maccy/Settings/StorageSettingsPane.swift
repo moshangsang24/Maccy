@@ -58,6 +58,7 @@ struct StorageSettingsPane: View {
 
   @Default(.size) private var size
   @Default(.sortBy) private var sortBy
+  @Default(.recognizeImageText) private var recognizeImageText
 
   @State private var viewModel = ViewModel()
   @State private var storageSize = Storage.shared.size
@@ -90,6 +91,12 @@ struct StorageSettingsPane: View {
         Text("SaveDescription", tableName: "StorageSettings")
           .controlSize(.small)
           .foregroundStyle(.gray)
+      }
+
+      Settings.Section(label: { Text("OCR", tableName: "StorageSettings") }) {
+        Toggle(isOn: $recognizeImageText) {
+          Text("Recognize text in copied images", tableName: "StorageSettings")
+        }
       }
 
       Settings.Section(label: { Text("Size", tableName: "StorageSettings") }) {

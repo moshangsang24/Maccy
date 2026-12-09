@@ -75,14 +75,24 @@ extension SharedStateTests {
       #expect(historyItem(image).title == "")
     }
 
-    @Test("Image title becomes the recognized text")
-    func imageTitleBecomesRecognizedText() async throws {
-      let item = historyItem(textImage("Hello Maccy"))
+    @Test("Copied images are kept and text recognition is opt-in")
+    func optionalImageTextRecognition() async throws {
+      let previous = Defaults[.recognizeImageText]
+      defer { Defaults[.recognizeImageText] = previous }
+      Defaults.reset(.recognizeImageText)
+      #expect(!Defaults[.recognizeImageText])
+      let image = textImage("Hello Maccy")
+      let unrecognized = historyItem(image)
+      #expect(unrecognized.image != nil)
+
+      Defaults[.recognizeImageText] = true
+      let item = historyItem(image)
       let deadline = ContinuousClock.now + .seconds(10)
       while item.title.isEmpty && ContinuousClock.now < deadline {
         try await Task.sleep(for: .milliseconds(100))
       }
       #expect(item.title == "Hello Maccy")
+      #expect(unrecognized.title.isEmpty)
     }
 
     @Test("Title for file", arguments: ["/tmp/foo.bar", "/tmp/产品培训/产品培训.txt"])

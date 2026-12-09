@@ -107,6 +107,7 @@ class HistoryItem {
     let pasteboardImageData = contentData(Self.imageTypes)
     let universalClipboardImageURL = universalClipboardImage ? fileURLs.first : nil
     guard pasteboardImageData == nil && universalClipboardImageURL == nil else {
+      guard Defaults[.recognizeImageText] else { return title }
       Task {
         if let recognizedText = await Self.recognizeText(
           imageData: pasteboardImageData,
@@ -265,6 +266,7 @@ class HistoryItem {
   }
 
   nonisolated private static func performTextRecognition(imageData: Data?, fileURL: URL?) -> String? {
+    guard Defaults[.recognizeImageText] else { return nil }
     guard let data = imageData ?? fileURL.flatMap({ try? Data(contentsOf: $0) }) else {
       return nil
     }

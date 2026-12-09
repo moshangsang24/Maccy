@@ -3,6 +3,8 @@
 "Files" = "Files";
 "Images" = "Images";
 "Text" = "Text";
+"Recognize text in copied images" = "Recognize text in copied images";
+"OCR" = "OCR";
 "SaveDescription" = "Change what types of copied content should be stored.";
 "Size" = "Size:";
 "SizeTooltip" = "Number of history items to keep.\nDefault: 200.";

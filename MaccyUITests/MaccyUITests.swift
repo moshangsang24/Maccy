@@ -171,12 +171,16 @@ class MaccyUITests: XCTestCase {
   }
 
   func testOCRRecognizesTextInImage() {
+    app.launchArguments += ["-recognizeImageText", "YES"]
+    app.launch()
     copyToClipboard(textImage("Lighthouse"))
     popUpWithMouse()
     assertImageFound(bySearching: "lighthouse")
   }
 
   func testOCRCopiesRecognizedTextFromSidePanel() {
+    app.launchArguments += ["-recognizeImageText", "YES"]
+    app.launch()
     copyToClipboard(textImage("Lighthouse"))
     popUpWithMouse()
 
