@@ -82,8 +82,9 @@ class Clipboard {
   }
 
   @MainActor
-  func copy(_ item: HistoryItem?, removeFormatting: Bool = false) {
+  func copy(_ item: HistoryItem?, removeFormatting: Bool = false, forPasteStack: Bool = false) {
     guard let item else { return }
+    if !forPasteStack { AppState.shared.history.interruptPasteStack() }
 
     pasteboard.clearContents()
     var contents = item.contents
@@ -112,6 +113,12 @@ class Clipboard {
     pasteboard.setString("", forType: .fromMaccy)
     pasteboard.setString(item.application ?? "", forType: .source)
     sync()
+
+    if forPasteStack {
+      // Keep queued items intact instead of re-inserting them into history as new copies.
+      changeCount = pasteboard.changeCount
+      return
+    }
 
     Task {
       Notifier.notify(body: item.title, sound: .knock)

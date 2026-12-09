@@ -111,26 +111,17 @@ class NavigationManager { // swiftlint:disable:this type_body_length
   }
 
   func addToSelection(item: HistoryItemDecorator) {
-    var newSelectionState = selection
-    var newLeadItem = leadHistoryItem
-
-    if item.isSelected {
-      if newSelectionState.count <= 1 {
-        isManualMultiSelect = !isManualMultiSelect
-      } else {
-        newSelectionState.remove(item)
-        if item == newLeadItem {
-          newLeadItem = newSelectionState.items.last ?? leadHistoryItem
-        }
-      }
+    var selected = isMultiSelectInProgress ? selection : Selection()
+    if selected.items.contains(item) {
+      selected.remove(item)
     } else {
-      newSelectionState.add(item)
-      newLeadItem = item
+      selected.add(item)
     }
-
     withTransaction(Transaction()) {
-      selection = newSelectionState
-      leadHistoryItem = newLeadItem
+      isManualMultiSelect = !selected.isEmpty
+      selection = selected
+      leadHistoryItem = selected.items.last
+      footer.selectedItem = nil
       scrollTarget = leadSelection
     }
   }
@@ -196,6 +187,7 @@ class NavigationManager { // swiftlint:disable:this type_body_length
   }
 
   private func selectInHistory(_ item: HistoryItemDecorator) {
+    isManualMultiSelect = false
     leadHistoryItem = item
     selection = .init(items: [item])
     footer.selectedItem = nil

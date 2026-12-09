@@ -18,45 +18,63 @@ struct FooterView: View {
       && modifierFlags.flags.isSubset(of: clearAllModifiers)
   }
 
+  private var visible: Bool { showFooter || appState.navigator.isMultiSelectInProgress }
+
   var body: some View {
     VStack(spacing: 0) {
       Divider()
         .padding(.horizontal, Popup.horizontalSeparatorPadding)
         .padding(.bottom, Popup.verticalSeparatorPadding)
 
-      ZStack {
-        FooterItemView(item: footer.items[0])
-          .invisible(!showClear)
-        FooterItemView(item: footer.items[1])
-          .invisible(!showClearAll)
-      }
-      .onChange(of: modifierFlags.flags) {
-        if clearAllModifiersPressed {
-          showClear = false
-          showClearAll = true
-          footer.items[0].isVisible = false
-          footer.items[1].isVisible = true
-          if appState.footer.selectedItem == footer.items[0] {
-            appState.navigator.select(footerItem: footer.items[1])
-          }
-        } else {
-          showClear = true
-          showClearAll = false
-          footer.items[0].isVisible = true
-          footer.items[1].isVisible = false
-          if appState.footer.selectedItem == footer.items[1] {
-            appState.navigator.select(footerItem: footer.items[0])
-          }
+      if appState.navigator.isMultiSelectInProgress {
+        HStack {
+          Button("Copy in sequence ↩") { appState.copySelectionInSequence() }
+          Button("Copy as lines ⇧↩") { appState.copySelectionAsLines() }
+            .disabled(!appState.navigator.selection.items.allSatisfy { $0.hasPlainText || $0.hasRichText })
         }
-      }
-
-      ForEach(footer.items.suffix(from: 2)) { item in
-        FooterItemView(item: item)
+        .controlSize(.small)
+        .padding(.vertical, Popup.verticalPadding)
+      } else {
+        standardActions
       }
     }
-    .invisible(!showFooter)
-    .frame(maxHeight: showFooter ? nil : 0)
-    .padding(.bottom, showFooter ? Popup.verticalPadding : 0)
+    .invisible(!visible)
+    .frame(maxHeight: visible ? nil : 0)
+    .padding(.bottom, visible ? Popup.verticalPadding : 0)
+    .onChange(of: appState.navigator.isMultiSelectInProgress) { appState.popup.needsResize = true }
     .readHeight(appState, into: \.popup.footerHeight)
+  }
+
+  @ViewBuilder
+  private var standardActions: some View {
+    ZStack {
+      FooterItemView(item: footer.items[0])
+        .invisible(!showClear)
+      FooterItemView(item: footer.items[1])
+        .invisible(!showClearAll)
+    }
+    .onChange(of: modifierFlags.flags) {
+      if clearAllModifiersPressed {
+        showClear = false
+        showClearAll = true
+        footer.items[0].isVisible = false
+        footer.items[1].isVisible = true
+        if appState.footer.selectedItem == footer.items[0] {
+          appState.navigator.select(footerItem: footer.items[1])
+        }
+      } else {
+        showClear = true
+        showClearAll = false
+        footer.items[0].isVisible = true
+        footer.items[1].isVisible = false
+        if appState.footer.selectedItem == footer.items[1] {
+          appState.navigator.select(footerItem: footer.items[0])
+        }
+      }
+    }
+
+    ForEach(footer.items.suffix(from: 2)) { item in
+      FooterItemView(item: item)
+    }
   }
 }

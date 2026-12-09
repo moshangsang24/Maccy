@@ -35,3 +35,16 @@ struct Selection<Item: Equatable> {
     items.append(item)
   }
 }
+
+extension Selection where Item == HistoryItemDecorator {
+  var joinedText: String? {
+    guard !isEmpty else { return nil }
+    var parts: [String] = []
+    for selected in items {
+      let item = selected.item
+      guard let text = item.text ?? item.rtf?.string ?? item.html?.string else { return nil }
+      parts.append(text)
+    }
+    return parts.joined(separator: "\n")
+  }
+}

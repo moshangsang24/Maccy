@@ -23,3 +23,8 @@
 "history_item_image_accessibility_label_no_app" = "Image, %dx%d";
 "history_item_image_accessibility_generic" = "Image";
 "toolbar_remove_paste_stack_action" = "Stop paste stack";
+
+"Copy in sequence ↩" = "Copy in sequence ↩";
+"Copy as lines ⇧↩" = "Copy as lines ⇧↩";
+"Allow Maccy to detect paste shortcuts" = "Allow Maccy to detect paste shortcuts";
+"Enable Maccy in System Settings → Privacy & Security → Input Monitoring, then reopen Maccy." = "Enable Maccy in System Settings → Privacy & Security → Input Monitoring, then reopen Maccy.";

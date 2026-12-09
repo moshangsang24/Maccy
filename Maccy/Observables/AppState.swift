@@ -8,8 +8,6 @@ import SwiftUI
 class AppState: Sendable {
   static let shared = AppState(history: History.shared, footer: Footer())
 
-  let multiSelectionEnabled = false
-
   var appDelegate: AppDelegate?
   var popup: Popup
   var history: History
@@ -60,8 +58,11 @@ class AppState: Sendable {
   func select(flags modifierFlags: NSEvent.ModifierFlags) {
     if !navigator.selection.isEmpty {
       if navigator.isMultiSelectInProgress {
-        navigator.isManualMultiSelect = false
-        history.startPasteStack(selection: &navigator.selection, flags: modifierFlags)
+        if modifierFlags == .shift {
+          copySelectionAsLines()
+        } else if modifierFlags.isEmpty {
+          copySelectionInSequence()
+        }
       } else {
         history.select(navigator.selection.first, flags: modifierFlags)
       }
@@ -76,6 +77,26 @@ class AppState: Sendable {
       Clipboard.shared.copyInMaccy(history.searchQuery)
       history.searchQuery = ""
     }
+  }
+
+  func copySelectionInSequence() {
+    guard PasteStack.canObservePaste() else { return }
+    history.startPasteStack(navigator.selection.items)
+    navigator.isManualMultiSelect = false
+    popup.close()
+    history.searchQuery = ""
+  }
+
+  func copySelectionAsLines() {
+    guard let text = navigator.selection.joinedText else {
+      NSSound.beep()
+      return
+    }
+    history.interruptPasteStack()
+    navigator.isManualMultiSelect = false
+    popup.close()
+    Clipboard.shared.copyInMaccy(text)
+    history.searchQuery = ""
   }
 
   @MainActor

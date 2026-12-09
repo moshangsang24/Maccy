@@ -30,3 +30,8 @@
 "history_item_image_accessibility_label_no_app" = "图像，%d×%d";
 "history_item_image_accessibility_generic" = "图像";
 "toolbar_remove_paste_stack_action" = "停止粘贴堆栈";
+
+"Copy in sequence ↩" = "逐条粘贴 ↩";
+"Copy as lines ⇧↩" = "按换行合并复制 ⇧↩";
+"Allow Maccy to detect paste shortcuts" = "允许 Maccy 检测粘贴快捷键";
+"Enable Maccy in System Settings → Privacy & Security → Input Monitoring, then reopen Maccy." = "请在「系统设置 → 隐私与安全性 → 输入监控」中启用 Maccy，然后重新打开 Maccy。";

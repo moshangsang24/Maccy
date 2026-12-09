@@ -40,6 +40,38 @@ extension SharedStateTests {
       #expect(history.items.toArray() == [second, first])
     }
 
+    @Test("Ten selected URLs paste individually or together in click order")
+    func pasteMultipleURLs() throws {
+      let navigator = AppState.shared.navigator
+      let urls = (1...10).map { "https://example.com/\($0)" }
+      let entries = urls.map { history.add(historyItem($0)) }
+      navigator.select(item: entries.last)
+      for entry in entries { navigator.addToSelection(item: entry) }
+      #expect(navigator.selection.items == entries)
+
+      history.startPasteStack(navigator.selection.items)
+      for url in urls {
+        #expect(NSPasteboard.general.string(forType: .string) == url)
+        history.handlePasteStack()
+      }
+      #expect(history.pasteStack == nil)
+
+      history.startPasteStack(entries)
+      AppState.shared.copySelectionAsLines()
+      #expect(history.pasteStack == nil)
+      #expect(NSPasteboard.general.string(forType: .string) == urls.joined(separator: "\n"))
+    }
+
+    @Test("An external copy wins over a pending paste")
+    func externalCopyCancelsSequence() {
+      history.startPasteStack(["first", "second"].map { history.add(historyItem($0)) })
+      NSPasteboard.general.clearContents()
+      NSPasteboard.general.setString("new copy", forType: .string)
+      history.handlePasteStack()
+      #expect(history.pasteStack == nil)
+      #expect(NSPasteboard.general.string(forType: .string) == "new copy")
+    }
+
     @Test("Adding persisted duplicate")
     func addingPersistedDuplicate() throws {
       let first = historyItem("foo")
