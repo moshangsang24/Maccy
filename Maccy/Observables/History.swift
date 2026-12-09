@@ -383,12 +383,11 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     }
   }
 
-  func startPasteStack(_ items: [HistoryItemDecorator]) {
-    guard let first = items.first else { return }
+  func startPasteStack(_ stack: PasteStack) {
+    guard let first = stack.items.first else { stack.stopObserving(); return }
     interruptPasteStack()
-    let stack = PasteStack(items: items)
     pasteStack = stack
-    stack.observePaste { [weak self] in self?.handlePasteStack() }
+    stack.onPaste = { [weak self] in self?.handlePasteStack() }
     Clipboard.shared.copy(first.item, removeFormatting: Defaults[.removeFormattingByDefault], forPasteStack: true)
   }
 

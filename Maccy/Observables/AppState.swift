@@ -80,8 +80,13 @@ class AppState: Sendable {
   }
 
   func copySelectionInSequence() {
-    guard PasteStack.canObservePaste() else { return }
-    history.startPasteStack(navigator.selection.items)
+    guard !navigator.selection.isEmpty else { return }
+    let stack = PasteStack(items: navigator.selection.items)
+    guard stack.observePaste() else {
+      PasteStack.showMonitoringAlert()
+      return
+    }
+    history.startPasteStack(stack)
     navigator.isManualMultiSelect = false
     popup.close()
     history.searchQuery = ""

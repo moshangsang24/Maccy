@@ -49,14 +49,16 @@ extension SharedStateTests {
       for entry in entries { navigator.addToSelection(item: entry) }
       #expect(navigator.selection.items == entries)
 
-      history.startPasteStack(navigator.selection.items)
+      let stack = PasteStack(items: navigator.selection.items)
+      history.startPasteStack(stack)
       for url in urls {
         #expect(NSPasteboard.general.string(forType: .string) == url)
-        history.handlePasteStack()
+        stack.receive(type: .keyDown, keyCode: 9, flags: CGEventFlags.maskCommand.rawValue)
+        stack.receive(type: .keyUp, keyCode: 9, flags: 0)
       }
       #expect(history.pasteStack == nil)
 
-      history.startPasteStack(entries)
+      history.startPasteStack(PasteStack(items: entries))
       AppState.shared.copySelectionAsLines()
       #expect(history.pasteStack == nil)
       #expect(NSPasteboard.general.string(forType: .string) == urls.joined(separator: "\n"))
@@ -64,7 +66,7 @@ extension SharedStateTests {
 
     @Test("An external copy wins over a pending paste")
     func externalCopyCancelsSequence() {
-      history.startPasteStack(["first", "second"].map { history.add(historyItem($0)) })
+      history.startPasteStack(PasteStack(items: ["first", "second"].map { history.add(historyItem($0)) }))
       NSPasteboard.general.clearContents()
       NSPasteboard.general.setString("new copy", forType: .string)
       history.handlePasteStack()
